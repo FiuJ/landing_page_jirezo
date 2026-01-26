@@ -17,5 +17,10 @@ class Inquiry extends Model
         'subject',
         'message',
         'status', // unread, read, contacted
+        'web_category_id',
     ];
+     public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
+    }
 }

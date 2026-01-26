@@ -19,6 +19,8 @@ class Service extends Model
         'full_description',
         'is_active',
         'sort_order',
+        'web_category_id',
+        
     ];
 
     protected $casts = [
@@ -37,5 +39,10 @@ class Service extends Model
     public function variants()
     {
         return $this->hasMany(ServiceVariant::class);
+    }
+
+     public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
     }
 }

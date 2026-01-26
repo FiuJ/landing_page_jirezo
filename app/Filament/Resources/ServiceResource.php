@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ServiceResource\Pages;
 use App\Models\Service;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -19,6 +20,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Repeater; // Tambahan import
 use Filament\Forms\Set;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder; // WAJIB: Tambahan Import Builder
 
 class ServiceResource extends Resource
 {
@@ -28,11 +30,25 @@ class ServiceResource extends Resource
 
     protected static ?string $navigationLabel = 'Daftar Layanan / Menu';
     protected static ?int $navigationSort = 2;
+    public static function getEloquentQuery(): Builder
+    {
+        // Ambil query default
+        $query = parent::getEloquentQuery();
 
+        // Cek apakah user sudah memilih kategori di dashboard
+        if (session()->has('selected_web_category_id')) {
+            $query->where('web_category_id', session()->get('selected_web_category_id'));
+        }
+
+        return $query;
+    }
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+                Hidden::make('web_category_id')
+                    ->default(session()->get('selected_web_category_id'))
+                    ->required(),
                 Grid::make(3)->schema([
                     // --- KOLOM KIRI (Konten Utama - Lebar 2) ---
                     Forms\Components\Group::make()
@@ -52,7 +68,7 @@ class ServiceResource extends Resource
                                         ->dehydrated()
                                         ->required()
                                         ->unique(Service::class, 'slug', ignoreRecord: true),
-                                    
+
                                     Forms\Components\Select::make('category_id')
                                         ->label('Kategori Menu')
                                         ->relationship('category', 'name')
@@ -94,7 +110,7 @@ class ServiceResource extends Resource
                                                 ->label('Nama Varian')
                                                 ->placeholder('Contoh: Large / Ice / Extra Shot')
                                                 ->required(),
-                                            
+
                                             TextInput::make('price')
                                                 ->label('Harga')
                                                 ->prefix('Rp')
@@ -124,7 +140,13 @@ class ServiceResource extends Resource
                                     RichEditor::make('full_description')
                                         ->label('Penjelasan Lengkap')
                                         ->toolbarButtons([
-                                            'bold', 'italic', 'bulletList', 'orderedList', 'link', 'h2', 'h3'
+                                            'bold',
+                                            'italic',
+                                            'bulletList',
+                                            'orderedList',
+                                            'link',
+                                            'h2',
+                                            'h3'
                                         ])
                                         ->fileAttachmentsDirectory('uploads/services/content'),
                                 ]),
@@ -177,7 +199,7 @@ class ServiceResource extends Resource
                 Tables\Columns\TextColumn::make('category.name')
                     ->label('Kategori')
                     ->badge()
-                    ->color('info') 
+                    ->color('info')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('price')
@@ -205,7 +227,7 @@ class ServiceResource extends Resource
                 Tables\Filters\Filter::make('active_only')
                     ->query(fn($query) => $query->where('is_active', true))
                     ->label('Hanya yang Aktif'),
-                
+
                 Tables\Filters\SelectFilter::make('category')
                     ->relationship('category', 'name')
                     ->label('Filter Kategori'),
@@ -232,4 +254,6 @@ class ServiceResource extends Resource
             'edit' => Pages\EditService::route('/{record}/edit'),
         ];
     }
+
+
 }

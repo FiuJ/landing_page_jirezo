@@ -19,13 +19,17 @@ class Portfolio extends Model
         'description',
         'is_active',
         'sort_order',
+        'web_category_id',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'project_date' => 'date', // Agar bisa diformat tanggalnya dengan mudah
     ];
-
+ public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
+    }
     protected static function booted(): void
     {
         // UBAH: Tipe data harus 'Portfolio' (atau 'self'), bukan 'SiteSetting'

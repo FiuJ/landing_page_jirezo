@@ -17,10 +17,15 @@ class Testimonial extends Model
         'rating',
         'is_featured',
         'sort_order',
+        'web_category_id',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'rating' => 'integer',
     ];
+     public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
+    }
 }

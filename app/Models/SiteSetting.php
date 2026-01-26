@@ -52,6 +52,7 @@ class SiteSetting extends Model
         // 6. SEO
         'meta_description',
         'meta_keywords',
+        'web_category_id',
     ];
 
     /**
@@ -124,5 +125,10 @@ class SiteSetting extends Model
             // Jika gagal konversi, pakai file asli saja
             return $path;
         }
+    }
+
+    public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
     }
 }

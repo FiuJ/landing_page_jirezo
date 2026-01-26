@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\TestimonialResource\Pages;
 use App\Models\Testimonial;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Select;
+use Illuminate\Database\Eloquent\Builder; // WAJIB: Tambahan Import Builder
 
 class TestimonialResource extends Resource
 {
@@ -26,11 +28,25 @@ class TestimonialResource extends Resource
     
     protected static ?string $navigationLabel = 'Testimoni Klien';
     protected static ?int $navigationSort = 4; // Urutan di sidebar
+public static function getEloquentQuery(): Builder
+    {
+        // Ambil query default
+        $query = parent::getEloquentQuery();
 
+        // Cek apakah user sudah memilih kategori di dashboard
+        if (session()->has('selected_web_category_id')) {
+            $query->where('web_category_id', session()->get('selected_web_category_id'));
+        }
+
+        return $query;
+    }
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+                Hidden::make('web_category_id')
+                    ->default(session()->get('selected_web_category_id'))
+                    ->required(),
                 Grid::make(3)->schema([
                     // --- KOLOM KIRI (Isi Testimoni) ---
                     Forms\Components\Group::make()

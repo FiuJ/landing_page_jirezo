@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ServiceVariantResource\Pages;
 use App\Models\ServiceVariant;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -13,11 +14,23 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Illuminate\Database\Eloquent\Builder; // WAJIB: Tambahan Import Builder
 
 class ServiceVariantResource extends Resource
 {
     protected static ?string $model = ServiceVariant::class;
+public static function getEloquentQuery(): Builder
+    {
+        // Ambil query default
+        $query = parent::getEloquentQuery();
 
+        // Cek apakah user sudah memilih kategori di dashboard
+        if (session()->has('selected_web_category_id')) {
+            $query->where('web_category_id', session()->get('selected_web_category_id'));
+        }
+
+        return $query;
+    }
     // Icon tumpukan list
     protected static ?string $navigationIcon = 'heroicon-o-queue-list';
 
@@ -33,6 +46,9 @@ class ServiceVariantResource extends Resource
     {
         return $form
             ->schema([
+                Hidden::make('web_category_id')
+                    ->default(session()->get('selected_web_category_id'))
+                    ->required(),
                 Section::make('Detail Varian')
                     ->schema([
                         // 1. Pilih Menu Induknya (Relasi ke Service)

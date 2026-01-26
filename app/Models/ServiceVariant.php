@@ -14,6 +14,8 @@ class ServiceVariant extends Model
         'name',
         'price',
         'is_available',
+        'web_category_id'
+
     ];
 
     protected $casts = [
@@ -24,5 +26,10 @@ class ServiceVariant extends Model
     public function service()
     {
         return $this->belongsTo(Service::class);
+    }
+
+     public function webCategory()
+    {
+        return $this->belongsTo(WebCategory::class, 'web_category_id');
     }
 }

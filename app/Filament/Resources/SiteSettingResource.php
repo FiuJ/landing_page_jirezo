@@ -19,11 +19,24 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Repeater; // <--- PENTING: Import Repeater
 use Filament\Forms\Get;
+use Illuminate\Database\Eloquent\Builder; // WAJIB: Tambahan Import Builder
+use Filament\Forms\Components\Hidden; // Import Hidden
 
 class SiteSettingResource extends Resource
 {
     protected static ?string $model = SiteSetting::class;
+    public static function getEloquentQuery(): Builder
+    {
+        // Ambil query default
+        $query = parent::getEloquentQuery();
 
+        // Cek apakah user sudah memilih kategori di dashboard
+        if (session()->has('selected_web_category_id')) {
+            $query->where('web_category_id', session()->get('selected_web_category_id'));
+        }
+
+        return $query;
+    }
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static ?string $navigationLabel = 'Pengaturan Website';
 
@@ -31,9 +44,12 @@ class SiteSettingResource extends Resource
     {
         return $form
             ->schema([
+                Hidden::make('web_category_id')
+                            ->default(session()->get('selected_web_category_id'))
+                            ->required(),
                 Tabs::make('Pengaturan')
                     ->tabs([
-
+                        
                         // --- TAB 1: IDENTITAS UTAMA ---
                         Tabs\Tab::make('Identitas & Kontak')
                             ->icon('heroicon-o-building-storefront')
@@ -87,7 +103,7 @@ class SiteSettingResource extends Resource
                         Tabs\Tab::make('Tampilan')
                             ->icon('heroicon-o-paint-brush')
                             ->schema([
-                             
+
                                 // 2. MANAJEMEN WARNA (JSON REPEATER)
                                 Section::make('Palet Warna Dinamis')
                                     ->description('Atur warna website. Key "primary" dan "secondary" disarankan ada.')
@@ -101,7 +117,7 @@ class SiteSettingResource extends Resource
                                                     ->required()
                                                     ->alphaDash() // Hanya huruf, angka, dash
                                                     ->distinct(), // Mencegah nama kembar
-                                                
+
                                                 ColorPicker::make('value')
                                                     ->label('Kode Warna')
                                                     ->required()
@@ -191,7 +207,7 @@ class SiteSettingResource extends Resource
                 Tables\Columns\ImageColumn::make('site_logo')
                     ->label('Logo')
                     ->height(50),
-                
+
                 Tables\Columns\TextColumn::make('site_name')
                     ->label('Nama Website')
                     ->sortable()
@@ -231,6 +247,12 @@ class SiteSettingResource extends Resource
 
     public static function canCreate(): bool
     {
-        return SiteSetting::count() === 0;
+        // Hanya boleh create jika BELUM ADA setting untuk kategori yang sedang dipilih
+        $currentCategoryId = session()->get('selected_web_category_id');
+
+        if (!$currentCategoryId)
+            return false; // Safety check
+
+        return !SiteSetting::where('web_category_id', $currentCategoryId)->exists();
     }
 }

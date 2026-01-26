@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\FaqResource\Pages;
 use App\Models\Faq;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Toggle;
+use Illuminate\Database\Eloquent\Builder; // WAJIB: Tambahan Import Builder
 
 class FaqResource extends Resource
 {
@@ -23,11 +25,25 @@ class FaqResource extends Resource
     
     protected static ?string $navigationLabel = 'FAQ (Tanya Jawab)';
     protected static ?int $navigationSort = 4; // Urutan di sidebar (sesuaikan)
+public static function getEloquentQuery(): Builder
+    {
+        // Ambil query default
+        $query = parent::getEloquentQuery();
 
+        // Cek apakah user sudah memilih kategori di dashboard
+        if (session()->has('selected_web_category_id')) {
+            $query->where('web_category_id', session()->get('selected_web_category_id'));
+        }
+
+        return $query;
+    }
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+                Hidden::make('web_category_id')
+                    ->default(session()->get('selected_web_category_id'))
+                    ->required(),
                 Section::make('Pertanyaan & Jawaban')
                     ->schema([
                         TextInput::make('question')
